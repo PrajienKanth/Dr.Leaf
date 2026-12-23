@@ -29,9 +29,7 @@ The model recognises **38 conditions across 14 crops**: Apple, Blueberry, Cherry
 
 The app is deployed on Render. Open the link, upload a clear photo of a single leaf and you get a result in a few seconds.
 
-<!-- Paste your Render link on the next line (remove these comment markers).
-**Live app:** https://YOUR-APP-NAME.onrender.com
--->
+**Live app:** https://dr-leaf-j6ek.onrender.com
 
 > On Render's free plan the app sleeps after a period of inactivity, so the first request can take a minute while it wakes up.
 
