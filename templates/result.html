@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#2a8a5a">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <title>Result · Dr. Leaf AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/result.css') }}" rel="stylesheet">
+</head>
+<body>
+
+    {% set is_healthy = result.is_healthy %}
+    {% set pct = result.confidence * 100 %}
+    {% set level = 'High' if pct >= 85 else ('Medium' if pct >= 65 else 'Low') %}
+
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+        <div class="pre-inner">
+            <svg class="pre-leaf" viewBox="0 0 64 64" fill="none">
+                <path class="pre-leaf-path" d="M52 8C26 8 10 22 10 42c0 6 3 11 8 14 2-12 10-22 22-28-8 8-13 17-14 28 4 1 9 0 13-2 14-7 14-31 13-46z"/>
+            </svg>
+            <div class="pre-title">Dr. Leaf <span>AI</span></div>
+            <div class="pre-bar"><span></span></div>
+        </div>
+    </div>
+
+    <div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    {% if is_healthy %}
+    <div class="leaf-rain" aria-hidden="true">
+        {% for i in range(14) %}<i style="--x:{{ (i * 7 + 3) % 100 }}%; --dl:{{ (i * 0.55)|round(2) }}s; --sz:{{ (0.9 + (i % 4) * 0.25)|round(2) }}rem">🍃</i>{% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar fixed-top">
+        <div class="nav-wrap">
+            <a class="brand navbar-brand" href="{{ url_for('home') }}"><span aria-hidden="true">🌿</span> Dr. Leaf <span class="accent">AI</span></a>
+            <div class="nav-actions" style="margin:0">
+                <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
+                    <span class="t-sun">☀️</span><span class="t-moon">🌙</span>
+                </button>
+                <a class="btn btn-main btn-sm ripple" href="{{ url_for('home') }}#detect">Scan another</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+
+        <!-- RESULT (fills the screen) -->
+        <section id="result" class="hero r-hero">
+            <div class="container">
+
+                {% if low_confidence %}
+                <div class="notice d-flex gap-2 mb-4 reveal" role="alert">
+                    <span aria-hidden="true">⚠️</span>
+                    <div>
+                        <strong>The model is not very sure about this image.</strong>
+                        Please upload a clear, well-lit photo of a single leaf. This tool knows
+                        14 crops and 38 leaf conditions only.
+                    </div>
+                </div>
+                {% elif close_call %}
+                <div class="notice d-flex gap-2 mb-4 reveal" role="alert">
+                    <span aria-hidden="true">ℹ️</span>
+                    <div>
+                        <strong>Other results are possible.</strong>
+                        Compare the top 3 matches below and check the symptoms before deciding.
+                    </div>
+                </div>
+                {% endif %}
+
+                <article class="panel result-card reveal" aria-labelledby="result-title">
+                    <div class="row g-0">
+
+                        <div class="col-lg-5">
+                            <figure class="leaf-shot">
+                                <img src="{{ url_for('static', filename='uploads/' + image_name) }}" alt="Uploaded leaf">
+                                <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+                                <div class="scan-sweep" aria-hidden="true"></div>
+                                <figcaption class="shot-tag"><span class="dot"></span> Scan complete</figcaption>
+                            </figure>
+                        </div>
+
+                        <div class="col-lg-7">
+                            <div class="result-main">
+                                {% if is_healthy %}
+                                    <span class="badge-status badge-ok">✓ No disease detected</span>
+                                {% else %}
+                                    <span class="badge-status badge-bad"><span class="pulse-dot"></span> {{ 'Pest detected' if info.type == 'Pest' else 'Disease detected' }}</span>
+                                {% endif %}
+
+                                <span class="eyebrow">{{ result.crop }}</span>
+                                <h1 id="result-title" class="result-label {{ 'label-ok' if is_healthy else 'label-bad' }}">{{ 'Healthy' if is_healthy else result.disease }}</h1>
+                                <p class="summary">{{ info.summary }}</p>
+                                {% if not is_healthy %}
+                                <div class="meta-chips">
+                                    <span class="meta-chip sev-{{ info.severity|lower|replace(' ', '-') }}"><small>Severity</small><b>{{ info.severity }}</b></span>
+                                    <span class="meta-chip"><small>Spread risk</small><b>{{ info.spread_risk }}</b></span>
+                                    <span class="meta-chip urg-{{ info.urgency|lower|replace(' ', '-') }}"><small>Urgency</small><b>{{ info.urgency }}</b></span>
+                                    <span class="meta-chip"><small>Appears on</small><b>{{ info.appears_on }}</b></span>
+                                </div>
+                                {% endif %}
+
+                                <div class="gauge-row">
+                                    <div class="gauge {{ '' if is_healthy else 'bad' }}" role="img" aria-label="Confidence {{ '%.1f'|format(pct) }} percent"
+                                         style="--off: {{ '%.2f'|format(339.29 * (1 - result.confidence)) }}">
+                                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                                            <circle class="gauge-bg" cx="60" cy="60" r="54"/>
+                                            <circle class="gauge-fg" cx="60" cy="60" r="54"/>
+                                        </svg>
+                                        <div class="gauge-num">
+                                            <b data-count="{{ '%.1f'|format(pct) }}">{{ '%.1f'|format(pct) }}%</b>
+                                            <small>confidence</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="facts">
+                                        <div class="fact"><small>Status</small><b>{{ 'Healthy' if is_healthy else 'Needs attention' }}</b></div>
+                                        <div class="fact"><small>Certainty</small><b class="lvl-{{ level|lower }}">{{ level }}</b></div>
+                                        <div class="fact"><small>Type</small><b>{{ info.type }}</b></div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2 mt-4">
+                                    <a href="{{ url_for('home') }}#detect" class="btn btn-main btn-lg ripple">← Check another leaf</a>
+                                    <a href="#details" class="btn btn-ghost btn-lg">See details ↓</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <a href="#details" class="scroll-cue" aria-label="Scroll to details"><span></span></a>
+        </section>
+
+        <!-- DETAILS (fills the screen) -->
+        <section id="details" class="section alt">
+            <div class="container">
+                <div class="row g-4 align-items-stretch">
+
+                    <!-- Care guide -->
+                    <div class="col-lg-8">
+                        {% if is_healthy %}
+                        {% set tips = info.get('care_tips', []) %}
+                        <section class="panel h-100" aria-labelledby="care-title">
+                            <div class="panel-body">
+                                <span class="eyebrow">Care guide</span>
+                                <h2 id="care-title" class="mb-2">Keep it healthy</h2>
+                                <p class="care-intro">This leaf looks healthy, so there are no symptoms or causes to worry about. Here are {{ tips|length }} habits that keep it that way. Go through them one by one.</p>
+
+                                <div class="care-stepper" id="careStepper" tabindex="0" aria-label="Care tips, one at a time">
+                                    <div class="care-progress" aria-hidden="true"><span id="careBar"></span></div>
+
+                                    <div class="care-stage" aria-live="polite">
+                                        {% for tip in tips %}
+                                        <article class="care-step{{ ' active' if loop.first else '' }}">
+                                            <div class="care-ico" aria-hidden="true">{{ tip.icon }}</div>
+                                            <span class="care-num">Tip {{ loop.index }} of {{ tips|length }}</span>
+                                            <h3>{{ tip.title }}</h3>
+                                            <p>{{ tip.text }}</p>
+                                        </article>
+                                        {% endfor %}
+                                    </div>
+
+                                    <div class="care-controls">
+                                        <button type="button" class="care-btn" id="carePrev" aria-label="Previous tip">←</button>
+                                        <div class="care-dots">
+                                            {% for tip in tips %}<button type="button" class="care-dot{{ ' active' if loop.first else '' }}" data-go="{{ loop.index0 }}" aria-label="Go to tip {{ loop.index }}"></button>{% endfor %}
+                                        </div>
+                                        <button type="button" class="care-btn" id="careNext" aria-label="Next tip">→</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        {% else %}
+                        <div class="info-grid" aria-label="About {{ result.disease }}">
+                            {% set groups = [
+                                ('symptoms', 'Symptoms', '🔍', 'What you will notice', info.symptoms),
+                                ('causes', 'Causes', '🧬', 'Why it happens', info.causes),
+                                ('treatment', 'Treatment', '🌱', 'What you can do', info.treatment),
+                                ('prevention', 'Prevention', '🛡️', 'Stop it coming back', info.prevention)] %}
+                            {% for key, title, icon, sub, items in groups %}
+                            <article class="info-card ic-{{ key }} reveal" style="--d:{{ loop.index0 * 0.12 }}s">
+                                <span class="ic-glow" aria-hidden="true"></span>
+                                <header class="ic-head">
+                                    <span class="ic-ico" aria-hidden="true">{{ icon }}</span>
+                                    <div>
+                                        <h3>{{ title }}</h3>
+                                        <small>{{ sub }}</small>
+                                    </div>
+                                    <span class="ic-count">{{ items|length }}</span>
+                                </header>
+                                <ul class="ic-list">
+                                    {% for item in items %}<li style="--i:{{ loop.index0 }}"><span class="ic-dot"></span>{{ item }}</li>{% endfor %}
+                                </ul>
+                            </article>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Scores -->
+                    <div class="col-lg-4 reveal" style="--d:.12s">
+                        <section class="panel h-100" aria-labelledby="scores-title">
+                            <div class="panel-body">
+                                <span class="eyebrow">Breakdown</span>
+                                <h2 id="scores-title" class="mb-3">Top 3 matches</h2>
+                                {% for t in result.top %}
+                                    <div class="score-row {{ 'winner' if loop.first else '' }}">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="score-name">{{ t.crop }}: {{ 'Healthy' if t.disease == 'healthy' else t.disease }}{% if loop.first %} <em class="top-tag">Top match</em>{% endif %}</span>
+                                            <span class="score-val">{{ "%.1f"|format(t.confidence * 100) }}%</span>
+                                        </div>
+                                        <div class="meter {{ 'top' if loop.first else 'dim' }}">
+                                            <span style="--w: {{ '%.1f'|format(t.confidence * 100) }}%; --i:{{ loop.index0 }}"></span>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                                {% if info.sources %}
+                                <div class="src-box mt-4">
+                                    <small class="src-title">Information based on</small>
+                                    <ul class="src-list">
+                                        {% for s in info.sources %}<li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title }}</a></li>{% endfor %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                                <p class="disclaimer mt-4 mb-0">
+                                    This result is an AI estimate for learning purposes, not a professional diagnosis.
+                                    The model was trained on clear lab photos, so accuracy on real field photos can be lower.
+                                    For serious crop problems, consult a local agriculture officer.
+                                </p>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5 reveal">
+                    <a href="{{ url_for('home') }}#detect" class="btn btn-main btn-lg ripple">← Check another leaf</a>
+                    <button type="button" id="printBtn" class="btn btn-ghost btn-lg ms-2">Download / print report</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div class="brand">🌿 Dr. Leaf <span class="accent">AI</span></div>
+            <small>An aid, not a replacement for an agronomist.</small>
+            <small>© <span id="year"></span> Dr. Leaf AI</small>
+        </div>
+    </footer>
+
+
+    <!-- PRINT REPORT (only visible when printing / saving as PDF) -->
+    <div class="print-report">
+        <header class="pr-head">
+            <div class="pr-brand"><span class="pr-logo">🌿</span> Dr. Leaf <b>AI</b><small>Plant leaf disease analysis</small></div>
+            <dl class="pr-id">
+                <div><dt>Report ID</dt><dd>{{ report_id }}</dd></div>
+                <div><dt>Generated</dt><dd><time id="prDate" datetime="{{ report_iso }}">{{ report_date }} UTC</time></dd></div>
+            </dl>
+        </header>
+
+        <h1 class="pr-title">Leaf Analysis Report</h1>
+        <p class="pr-sub">{{ result.crop }} · {{ 'Healthy' if is_healthy else result.disease }}</p>
+
+        <section class="pr-top">
+            <figure><img src="{{ url_for('static', filename='uploads/' + image_name) }}" alt="Uploaded leaf"><figcaption>Uploaded leaf photo</figcaption></figure>
+            <table class="pr-table">
+                <tr><th>Crop</th><td>{{ result.crop }}</td></tr>
+                <tr><th>Result</th><td><b>{{ 'Healthy (no disease detected)' if is_healthy else result.disease }}</b></td></tr>
+                <tr><th>Confidence</th><td>{{ '%.1f'|format(pct) }}% ({{ level }})</td></tr>
+                <tr><th>Category</th><td>{{ info.type }}</td></tr>
+                {% if not is_healthy %}
+                <tr><th>Severity</th><td>{{ info.severity }}</td></tr>
+                <tr><th>Spread risk</th><td>{{ info.spread_risk }}</td></tr>
+                <tr><th>Urgency</th><td>{{ info.urgency }}</td></tr>
+                <tr><th>Appears on</th><td>{{ info.appears_on }}</td></tr>
+                {% endif %}
+            </table>
+        </section>
+
+        {% if low_confidence %}
+        <p class="pr-note"><b>Note:</b> The model is not very sure about this image. Please upload a clear, well-lit photo of a single leaf and compare the matches below.</p>
+        {% elif close_call %}
+        <p class="pr-note"><b>Note:</b> Other results are possible. Compare the top matches below before deciding.</p>
+        {% endif %}
+
+        <h2><span>1</span> Summary</h2>
+        <p>{{ info.summary }}</p>
+
+        {% if is_healthy %}
+        <h2><span>2</span> Care recommendations</h2>
+        <ol class="pr-list pr-num">
+            {% for tip in info.get('care_tips', []) %}<li><b>{{ tip.title }}.</b> {{ tip.text }}</li>{% endfor %}
+        </ol>
+        {% set n = 3 %}
+        {% else %}
+        {% for title, items in [('Symptoms', info.symptoms), ('Likely causes', info.causes), ('Treatment', info.treatment), ('Prevention', info.prevention)] %}
+        <section class="pr-block">
+            <h2><span>{{ loop.index + 1 }}</span> {{ title }}</h2>
+            <ul class="pr-list">{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>
+        </section>
+        {% endfor %}
+        {% set n = 6 %}
+        {% endif %}
+
+        <section class="pr-block">
+            <h2><span>{{ n }}</span> Top matches</h2>
+            <table class="pr-grid">
+                <thead><tr><th>#</th><th>Crop</th><th>Condition</th><th>Confidence</th></tr></thead>
+                <tbody>
+                {% for t in result.top %}
+                <tr><td>{{ loop.index }}</td><td>{{ t.crop }}</td><td>{{ 'Healthy' if t.disease == 'healthy' else t.disease }}</td><td>{{ '%.1f'|format(t.confidence * 100) }}%</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        {% if info.sources %}
+        <section class="pr-block">
+            <h2><span>{{ n + 1 }}</span> Sources</h2>
+            <ol class="pr-src">
+                {% for s in info.sources %}<li>{{ s.title }}<br><span>{{ s.url }}</span></li>{% endfor %}
+            </ol>
+        </section>
+        {% endif %}
+
+        <p class="pr-disc"><b>Disclaimer.</b> This report is an AI estimate made for learning purposes and is not a professional diagnosis. The model was trained on clear laboratory photos, so accuracy on real field photos can be lower. Treatment and prevention text is general guidance; fungicide choice, timing and rates vary by country and crop. For serious crop problems, consult a local agriculture officer.</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/result.js') }}"></script>
+</body>
+</html>

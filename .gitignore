@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+dataset/
+static/uploads/*
+!static/uploads/.gitkeep
+instance/
+.env
+.ipynb_checkpoints/
+.vscode/
+Thumbs.db

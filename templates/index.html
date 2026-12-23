@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Dr. Leaf AI detects diseases in 14 crops, including tomato, potato, apple, grape and corn, from a single leaf photo.">
+    <meta name="theme-color" content="#2a8a5a">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <title>Dr. Leaf AI · Plant Leaf Disease Detection</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true">
+        <div class="pre-inner">
+            <svg class="pre-leaf" viewBox="0 0 64 64" fill="none">
+                <path class="pre-leaf-path" d="M52 8C26 8 10 22 10 42c0 6 3 11 8 14 2-12 10-22 22-28-8 8-13 17-14 28 4 1 9 0 13-2 14-7 14-31 13-46z"/>
+            </svg>
+            <div class="pre-title">Dr. Leaf <span>AI</span></div>
+            <div class="pre-bar"><span></span></div>
+        </div>
+    </div>
+
+    <div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="navBackdrop" class="nav-backdrop"></div>
+
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar navbar-expand-lg fixed-top">
+        <div class="nav-wrap">
+            <a class="brand navbar-brand" href="#home"><span aria-hidden="true">🌿</span> Dr. Leaf <span class="accent">AI</span></a>
+
+            <button class="nav-toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+                    aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item" style="--i:1"><a class="nav-link" href="#home">Home</a></li>
+                    <li class="nav-item" style="--i:2"><a class="nav-link" href="#detect">Detect</a></li>
+                    <li class="nav-item" style="--i:3"><a class="nav-link" href="#leaves">Leaves</a></li>
+                    <li class="nav-item" style="--i:3"><a class="nav-link" href="#diseases">Diseases</a></li>
+                    <li class="nav-item" style="--i:4"><a class="nav-link" href="#about">About</a></li>
+                    <li class="nav-item" style="--i:5"><a class="nav-link" href="#services">Services</a></li>
+                    <li class="nav-item" style="--i:6"><a class="nav-link" href="#contact">Contact</a></li>
+                    <li class="nav-item nav-actions" style="--i:7">
+                        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
+                            <span class="t-sun">☀️</span><span class="t-moon">🌙</span>
+                        </button>
+                        <a class="btn btn-main btn-sm ripple" href="#detect">Scan a leaf</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+
+        <!-- HOME -->
+        <section id="home" class="hero">
+            <div class="container">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-6">
+                        <span class="pill reveal"><span class="dot"></span> AI-powered crop health</span>
+                        <h1 class="hero-title reveal" style="--d:.1s">
+                            Spot plant disease <br>
+                            <span class="grad-text" id="typed" data-words='["before it spreads.","in seconds.","from one photo."]'>before it spreads.</span><span class="caret"></span>
+                        </h1>
+                        <p class="hero-lead reveal" style="--d:.2s">
+                            Upload a photo of a leaf and Dr. Leaf AI checks it across <strong>14 crops</strong> and
+                            <strong>38 conditions</strong>, then tells you what to look for and how to care for the plant.
+                        </p>
+                        <div class="d-flex flex-wrap gap-3 reveal" style="--d:.3s">
+                            <a href="#detect" class="btn btn-main btn-lg ripple magnetic">Start detection →</a>
+                            <a href="#about" class="btn btn-ghost btn-lg">Learn more</a>
+                        </div>
+                        <div class="hero-stats reveal" style="--d:.4s">
+                            <div><b data-count="38">0</b><small>Conditions detected</small></div>
+                            <div><b data-count="5" data-suffix="s">0</b><small>Avg. result time</small></div>
+                            <div><b data-count="100" data-suffix="%">0</b><small>Free to use</small></div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="hero-visual reveal" style="--d:.2s">
+                            <div class="leaf-orb tilt">
+                                <svg viewBox="0 0 200 200" class="orb-leaf" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0" stop-color="#7bd69b"/><stop offset="1" stop-color="#1f6b45"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M170 24C90 24 30 66 30 128c0 18 9 33 24 42 6-36 30-66 66-84-24 24-39 52-42 84 12 3 27 0 39-6 42-21 42-93 33-140z" fill="url(#lg)"/>
+                                    <path d="M54 170C80 120 110 90 150 60" stroke="#e6f4ec" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
+                                </svg>
+                                <div class="chip chip-1"><span class="ok">●</span> Healthy</div>
+                                <div class="chip chip-2"><span class="warn">●</span> Leaf spot</div>
+                                <div class="chip chip-3"><span class="bad">●</span> Blight</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <a href="#detect" class="scroll-cue" aria-label="Scroll to detector"><span></span></a>
+        </section>
+
+        <!-- DETECT -->
+        <section id="detect" class="section">
+            <div class="container">
+                <div class="row align-items-center g-5">
+
+                    <div class="col-lg-5 reveal">
+                        <span class="eyebrow">Detector</span>
+                        <h2>Check your leaf</h2>
+                        <p class="muted">Upload a clear, well-lit photo of a single leaf and get a diagnosis with treatment tips.</p>
+
+                        <div class="detect-classes" aria-label="Classes the model detects">
+                            <span class="dclass"><i class="g"></i>14 crops</span>
+                            <span class="dclass"><i class="y"></i>38 conditions</span>
+                        </div>
+                        <p class="muted small mt-2">Apple, Blueberry, Cherry, Corn, Grape, Orange, Peach, Pepper, Potato, Raspberry, Soybean, Squash, Strawberry and Tomato.</p>
+
+                        <div class="tip-grid">
+                            <div class="tip"><span>☀️</span>Good natural light</div>
+                            <div class="tip"><span>🍃</span>One leaf, fills the frame</div>
+                            <div class="tip"><span>⬜</span>Plain background</div>
+                            <div class="tip"><span>🎯</span>Sharp, not blurry</div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7 reveal" style="--d:.1s">
+                        {% with messages = get_flashed_messages() %}
+                            {% for message in messages %}
+                                <div class="alert alert-soft d-flex align-items-start gap-2" role="alert">
+                                    <span aria-hidden="true">⚠️</span><div>{{ message }}</div>
+                                </div>
+                            {% endfor %}
+                        {% endwith %}
+
+                        <form id="uploadForm" action="{{ url_for('predict') }}" method="POST"
+                              enctype="multipart/form-data" class="upload-card" novalidate>
+
+                            <!-- step tracker -->
+                            <div class="u-steps" aria-hidden="true">
+                                <div class="u-step active" data-s="1"><b><span>1</span></b><em>Upload</em></div>
+                                <i class="u-line"></i>
+                                <div class="u-step" data-s="2"><b><span>2</span></b><em>Review</em></div>
+                                <i class="u-line"></i>
+                                <div class="u-step" data-s="3"><b><span>3</span></b><em>Detect</em></div>
+                            </div>
+
+                            <!-- empty state -->
+                            <label id="dropzone" class="dropzone" for="leafInput">
+                                <input type="file" id="leafInput" name="leaf_image" accept=".jpg,.jpeg,.png" required>
+                                <div class="dz-rings" aria-hidden="true">
+                                    <i></i><i></i><i></i>
+                                    <div class="dz-icon">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="dz-title">Drag &amp; drop your leaf photo</div>
+                                <div class="dz-or"><span>or</span></div>
+                                <span class="dz-browse">Browse files</span>
+                                <div class="dz-hint">JPG or PNG · up to 5 MB</div>
+                            </label>
+
+                            <!-- selected state: only the image -->
+                            <div id="preview" class="preview is-hidden">
+                                <div class="preview-frame">
+                                    <img id="previewImg" alt="Selected leaf">
+                                    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+                                    <button type="button" id="removeBtn" class="pv-btn pv-remove" aria-label="Remove photo">✕</button>
+                                    <span id="fileMeta" class="pv-meta"></span>
+                                    <button type="button" id="changeBtn" class="pv-btn pv-change">Change photo</button>
+                                </div>
+                            </div>
+
+                            <div id="fileError" class="text-danger small mt-2" role="alert" hidden></div>
+
+                            <button type="submit" id="submitBtn" class="btn btn-main btn-lg w-100 mt-3 ripple" disabled>
+                                <span id="btnLabel">Detect disease</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- LEAVES (text on the left changes with the leaf slider on the right) -->
+        <section id="leaves" class="section alt leaves" data-slide="0">
+            <div class="container">
+                <div class="row align-items-center g-5">
+
+                    <!-- Left: text -->
+                    <div class="col-lg-5 order-2 order-lg-1 reveal">
+                        <span class="eyebrow">Crops we cover</span>
+
+                        <div class="sl-texts" id="slTexts" aria-live="polite">
+                            <article class="sl-text active" data-i="0">
+                                <span class="sl-tag">3 diseases + healthy</span>
+                                <h2>Apple leaf</h2>
+                                <p class="muted">Simple, oval leaves with finely toothed edges and a pointed tip.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li><li class="">Apple scab</li><li class="">Black rot</li><li class="">Cedar apple rust</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="1">
+                                <span class="sl-tag">Health check</span>
+                                <h2>Blueberry leaf</h2>
+                                <p class="muted">Small, smooth, oval leaves on thin woody twigs.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="2">
+                                <span class="sl-tag">1 disease + healthy</span>
+                                <h2>Cherry leaf</h2>
+                                <p class="muted">Oval leaves with a long pointed tip and sharply toothed edges.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li><li class="">Powdery mildew</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="3">
+                                <span class="sl-tag">3 diseases + healthy</span>
+                                <h2>Corn (maize) leaf</h2>
+                                <p class="muted">Long, flat, ribbon-like blades with parallel veins and wavy edges.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li><li class="">Common rust</li><li class="">Gray leaf spot</li><li class="">Northern Leaf Blight</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="4">
+                                <span class="sl-tag">3 diseases + healthy</span>
+                                <h2>Grape leaf</h2>
+                                <p class="muted">Large, rounded leaves with three to five lobes and toothed edges.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li><li class="">Black rot</li><li class="">Esca (black measles)</li><li class="">Leaf blight</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="5">
+                                <span class="sl-tag">1 disease</span>
+                                <h2>Orange leaf</h2>
+                                <p class="muted">Glossy, dark green oval leaves with a small wing on the leaf stalk.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="">Citrus greening</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="6">
+                                <span class="sl-tag">1 disease + healthy</span>
+                                <h2>Peach leaf</h2>
+                                <p class="muted">Long, narrow leaves with finely toothed edges.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li><li class="">Bacterial spot</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="7">
+                                <span class="sl-tag">1 disease + healthy</span>
+                                <h2>Bell pepper leaf</h2>
+                                <p class="muted">Smooth, pointed oval leaves, glossy on top.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li><li class="">Bacterial spot</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="8">
+                                <span class="sl-tag">2 diseases + healthy</span>
+                                <h2>Potato leaf</h2>
+                                <p class="muted">Compound leaves: several oval leaflets along one stalk.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li><li class="">Early blight</li><li class="">Late blight</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="9">
+                                <span class="sl-tag">Health check</span>
+                                <h2>Raspberry leaf</h2>
+                                <p class="muted">Leaves of three sharply toothed leaflets with a paler underside.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="10">
+                                <span class="sl-tag">Health check</span>
+                                <h2>Soybean leaf</h2>
+                                <p class="muted">Three smooth oval leaflets on each stalk.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="11">
+                                <span class="sl-tag">1 disease</span>
+                                <h2>Squash leaf</h2>
+                                <p class="muted">Very large, rough leaves with five shallow lobes.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="">Powdery mildew</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="12">
+                                <span class="sl-tag">1 disease + healthy</span>
+                                <h2>Strawberry leaf</h2>
+                                <p class="muted">Three toothed leaflets joined at one point.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li><li class="">Leaf scorch</li></ul>
+                            </article>
+
+                            <article class="sl-text" data-i="13">
+                                <span class="sl-tag">9 diseases + healthy</span>
+                                <h2>Tomato leaf</h2>
+                                <p class="muted">Compound leaves with deeply toothed leaflets and a strong smell.</p>
+                                <p class="sl-label">The model can recognise</p>
+                                <ul class="sl-chips"><li class="ok">Healthy</li><li class="">Bacterial spot</li><li class="">Early blight</li><li class="">Late blight</li><li class="">Leaf Mold</li><li class="">Mosaic virus</li><li class="">Septoria leaf spot</li><li class="">Spider mites</li><li class="">Target Spot</li><li class="">Yellow leaf curl virus</li></ul>
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- Right: swiper with transparent PNG leaves -->
+                    <div class="col-lg-7 order-1 order-lg-2 reveal" style="--d:.1s">
+                        <div class="leaf-stage">
+                            <div class="stage-glow" aria-hidden="true"></div>
+                            <div class="stage-ring r1" aria-hidden="true"></div>
+                            <div class="stage-ring r2" aria-hidden="true"></div>
+
+                            <div class="swiper leafSwiper">
+                                <div class="swiper-wrapper">
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/apple.svg') }}" alt="Illustration of a apple leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/blueberry.svg') }}" alt="Illustration of a blueberry leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/cherry.svg') }}" alt="Illustration of a cherry leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/corn.svg') }}" alt="Illustration of a corn (maize) leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/grape.svg') }}" alt="Illustration of a grape leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/orange.svg') }}" alt="Illustration of a orange leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/peach.svg') }}" alt="Illustration of a peach leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/pepper.svg') }}" alt="Illustration of a bell pepper leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/potato.svg') }}" alt="Illustration of a potato leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/raspberry.svg') }}" alt="Illustration of a raspberry leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/soybean.svg') }}" alt="Illustration of a soybean leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/squash.svg') }}" alt="Illustration of a squash leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/strawberry.svg') }}" alt="Illustration of a strawberry leaf" loading="lazy"></div>
+                                    <div class="swiper-slide"><img class="leaf-img" src="{{ url_for('static', filename='img/leaves/tomato.svg') }}" alt="Illustration of a tomato leaf" loading="lazy"></div>
+                                </div>
+                            </div>
+                            <div class="swiper-pagination leaf-pagination"></div>
+                        </div>
+                        <p class="stage-note">Illustrations of the 14 crops the model knows. Real leaves vary.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DISEASES (built from data/diseases.json) -->
+        <section id="diseases" class="section dz">
+            <div class="container">
+                <div class="text-center mb-4 reveal">
+                    <span class="eyebrow">What we detect</span>
+                    <h2>{{ diseases|length }} diseases and pests, explained</h2>
+                    <p class="muted mx-auto" style="max-width:40rem">Every condition the model can name, with an illustration of how it looks on the leaf and what to watch for. Tap a filter to focus on one kind.</p>
+                </div>
+
+                <div class="dz-filters reveal" role="group" aria-label="Filter by type">
+                    <button type="button" class="dz-chip active" data-type="all">All <b>{{ diseases|length }}</b></button>
+                    {% for t, n in disease_types %}<button type="button" class="dz-chip" data-type="{{ t|lower|replace(' ', '-') }}">{{ t }} <b>{{ n }}</b></button>{% endfor %}
+                </div>
+
+                <div class="dz-grid" id="dzGrid">
+                    {% for d in diseases %}
+                    <article class="dz-card t-{{ d.type|lower|replace(' ', '-') }}" data-type="{{ d.type|lower|replace(' ', '-') }}" style="--i:{{ loop.index0 % 9 }}">
+                        <figure class="dz-img"><img src="{{ url_for('static', filename=d.image) }}" alt="Illustration of {{ d.name|lower }} on a {{ d.crop|lower }} leaf" width="400" height="400" loading="lazy"></figure>
+                        <header>
+                            <span class="dz-crop">{{ d.crop }}</span>
+                            <span class="dz-type">{{ d.type }}</span>
+                        </header>
+                        <h3>{{ d.name }}</h3>
+                        <p class="dz-sum">{{ d.summary }}</p>
+                        <ul class="dz-look">{% for s in d.symptoms %}<li>{{ s }}</li>{% endfor %}</ul>
+                        <footer>
+                            <span class="dz-sev sev-{{ d.severity|lower|replace(' ', '-') }}"><i></i>{{ d.severity }} severity</span>
+                            <span class="dz-on">{{ d.appears_on }}</span>
+                        </footer>
+                    </article>
+                    {% endfor %}
+                </div>
+                <p class="stage-note">General guidance for learning. See the sources in the README and confirm with a local agriculture officer.</p>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="section">
+            <div class="container">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-5 reveal">
+                        <span class="eyebrow">About</span>
+                        <h2>Plant care that fits in your pocket</h2>
+                        <p class="muted">
+                            Dr. Leaf AI is a deep-learning tool trained on over 54,000 leaf photos to recognise 38 healthy and
+                            diseased leaf conditions across 14 crops. It gives farmers, students and home gardeners a fast first opinion so they can
+                            act early and protect the harvest.
+                        </p>
+                        <ul class="check-list">
+                            <li>Fast: a result in a few seconds</li>
+                            <li>Clear: confidence score and model breakdown</li>
+                            <li>Helpful: symptoms, causes and treatment tips</li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="timeline">
+                            <div class="t-step reveal"><div class="num">1</div>
+                                <div><h3>Upload</h3><p>Choose or capture a photo of the affected leaf.</p></div></div>
+                            <div class="t-step reveal" style="--d:.1s"><div class="num">2</div>
+                                <div><h3>Analyze</h3><p>The model inspects spots, colour and texture patterns.</p></div></div>
+                            <div class="t-step reveal" style="--d:.2s"><div class="num">3</div>
+                                <div><h3>Act</h3><p>Get the diagnosis and practical steps for treatment and care.</p></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICES -->
+        <section id="services" class="section alt">
+            <div class="container">
+                <div class="section-head text-center reveal">
+                    <span class="eyebrow">Services</span>
+                    <h2>What you get</h2>
+                    <p>Everything you need to understand a leaf problem at a glance.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-4 reveal">
+                        <article class="svc tilt"><div class="svc-ico">🔬</div>
+                            <h3>Disease detection</h3>
+                            <p>Instant classification across 14 crops and 38 leaf conditions.</p></article>
+                    </div>
+                    <div class="col-md-6 col-lg-4 reveal" style="--d:.1s">
+                        <article class="svc tilt"><div class="svc-ico">📊</div>
+                            <h3>Confidence scores</h3>
+                            <p>See how sure the model is, with the top 3 possible matches.</p></article>
+                    </div>
+                    <div class="col-md-6 col-lg-4 reveal" style="--d:.2s">
+                        <article class="svc tilt"><div class="svc-ico">🩺</div>
+                            <h3>Symptoms &amp; causes</h3>
+                            <p>Understand what you are seeing and why the disease appears.</p></article>
+                    </div>
+                    <div class="col-md-6 col-lg-4 reveal">
+                        <article class="svc tilt"><div class="svc-ico">🌱</div>
+                            <h3>Treatment guidance</h3>
+                            <p>Practical care steps to slow the spread and protect healthy plants.</p></article>
+                    </div>
+                    <div class="col-md-6 col-lg-4 reveal" style="--d:.1s">
+                        <article class="svc tilt"><div class="svc-ico">📱</div>
+                            <h3>Works on any device</h3>
+                            <p>Responsive design for phones in the field and laptops in the lab.</p></article>
+                    </div>
+                    <div class="col-md-6 col-lg-4 reveal" style="--d:.2s">
+                        <article class="svc tilt"><div class="svc-ico">🔒</div>
+                            <h3>Simple &amp; private</h3>
+                            <p>No account needed. Upload a leaf, get an answer.</p></article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="section">
+            <div class="container">
+                <div class="section-head text-center reveal">
+                    <span class="eyebrow">Contact</span>
+                    <h2>Questions or feedback?</h2>
+                    <p>We would love to hear from you.</p>
+                </div>
+                <div class="row g-4 justify-content-center">
+                    <div class="col-lg-4 reveal">
+                        <div class="contact-info">
+                            <div class="ci"><span>📧</span><div><b>Email</b><br>hello@drleaf.ai</div></div>
+                            <div class="ci"><span>📍</span><div><b>Location</b><br>India</div></div>
+                            <div class="ci"><span>🕒</span><div><b>Response time</b><br>Within 1–2 days</div></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 reveal" style="--d:.1s">
+                        <form id="contactForm" class="contact-card" novalidate>
+                            <div class="row g-3">
+                                <div class="col-md-6 field">
+                                    <input type="text" id="cName" placeholder=" " required>
+                                    <label for="cName">Your name</label>
+                                </div>
+                                <div class="col-md-6 field">
+                                    <input type="email" id="cEmail" placeholder=" " required>
+                                    <label for="cEmail">Email address</label>
+                                </div>
+                                <div class="col-12 field">
+                                    <textarea id="cMsg" rows="4" placeholder=" " required></textarea>
+                                    <label for="cMsg">Message</label>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-main w-100 ripple">Send message</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div class="brand">🌿 Dr. Leaf <span class="accent">AI</span></div>
+            <small>An aid, not a replacement for an agronomist. Confirm serious cases with an expert.</small>
+            <small>© <span id="year"></span> Dr. Leaf AI</small>
+        </div>
+    </footer>
+
+    <button id="toTop" class="to-top" type="button" aria-label="Back to top">↑</button>
+    <div id="toast" class="toast-lite" role="status" aria-live="polite"></div>
+
+    <!-- Analysis loader (shown after submit) -->
+    <div id="analysisLoader" class="analysis" aria-live="polite" hidden>
+        <div class="analysis-card">
+            <div class="scan-frame">
+                <img id="loaderImg" alt="">
+                <div class="scan-line"></div>
+                <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+            </div>
+            <h3>Analyzing your leaf…</h3>
+            <p id="loaderStep" class="muted">Uploading image</p>
+            <div class="load-bar"><span id="loaderBar"></span></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
